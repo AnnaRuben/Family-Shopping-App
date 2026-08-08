@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#ff5b7f" />
+  <title>העגלה שלנו 🛒</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">רשימת הקניות המשותפת</p>
+        <h1>העגלה שלנו 🛒</h1>
+      </div>
+      <button id="logoutBtn" class="icon-btn hidden" title="התנתקות">↪</button>
+    </header>
+
+    <main>
+      <section id="setupNotice" class="card warning-card hidden">
+        <h2>עוד צעד קטן לפני שמתחילים</h2>
+        <p>צריך לחבר את האפליקציה ל-Supabase כדי שהרשימות והתמונות יסתנכרנו בין שני הטלפונים.</p>
+      </section>
+
+      <section id="authView" class="card auth-card">
+        <div class="hero-emoji">🥑🍓🥖</div>
+        <h2>מתחברים לרשימה המשותפת</h2>
+        <p>צרו חשבון לכל אחד מכם. אחר כך אחד ייצור בית והשני יצטרף באמצעות קוד.</p>
+        <label>אימייל
+          <input id="emailInput" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" />
+        </label>
+        <label>סיסמה
+          <input id="passwordInput" type="password" autocomplete="current-password" placeholder="לפחות 6 תווים" />
+        </label>
+        <div class="two-buttons">
+          <button id="loginBtn" class="primary-btn">כניסה</button>
+          <button id="signupBtn" class="secondary-btn">הרשמה</button>
+        </div>
+        <p id="authMessage" class="message"></p>
+      </section>
+
+      <section id="householdView" class="card hidden">
+        <h2>מחברים את שני הטלפונים 🏠</h2>
+        <div class="split-panel">
+          <div>
+            <h3>יצירת בית חדש</h3>
+            <input id="householdNameInput" placeholder="למשל: הבית שלנו" />
+            <button id="createHouseholdBtn" class="primary-btn full">יצירת רשימה משותפת</button>
+          </div>
+          <div class="divider">או</div>
+          <div>
+            <h3>הצטרפות לבית קיים</h3>
+            <input id="joinCodeInput" maxlength="8" placeholder="קוד הצטרפות" />
+            <button id="joinHouseholdBtn" class="secondary-btn full">הצטרפות</button>
+          </div>
+        </div>
+        <p id="householdMessage" class="message"></p>
+      </section>
+
+      <section id="appView" class="hidden">
+        <section class="card household-banner">
+          <div>
+            <span class="badge">מחוברים יחד</span>
+            <h2 id="householdTitle">הבית שלנו</h2>
+            <p>קוד הצטרפות: <strong id="joinCodeLabel"></strong></p>
+          </div>
+          <button id="copyCodeBtn" class="mini-btn">העתקת קוד</button>
+        </section>
+
+        <section class="toolbar card">
+          <div class="search-wrap">
+            <span>🔎</span>
+            <input id="searchInput" type="search" placeholder="חיפוש מוצר..." />
+          </div>
+          <button id="newListBtn" class="secondary-btn">＋ רשימה חדשה</button>
+        </section>
+
+        <section class="lists-row" id="listsRow"></section>
+
+        <section class="card add-item-card">
+          <h2 id="activeListTitle">רשימת קניות</h2>
+          <div class="add-grid">
+            <input id="itemNameInput" placeholder="מה צריך לקנות?" />
+            <input id="itemQtyInput" placeholder="כמות" value="1" />
+            <button id="addItemBtn" class="primary-btn">＋ הוספה</button>
+          </div>
+
+          <div class="camera-line">
+            <label class="camera-btn" for="cameraInput">📷 צילום מוצר מהמדף</label>
+            <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden />
+            <label class="camera-btn alt" for="galleryInput">🖼️ בחירה מהגלריה</label>
+            <input id="galleryInput" type="file" accept="image/*" hidden />
+            <span id="photoName" class="photo-name">ללא תמונה</span>
+          </div>
+        </section>
+
+        <section class="status-filters" id="statusFilters">
+          <button data-status="all" class="filter-chip active">הכול</button>
+          <button data-status="needed" class="filter-chip">צריך לקנות</button>
+          <button data-status="out" class="filter-chip">חסר במלאי</button>
+          <button data-status="skip" class="filter-chip">לא צריך הפעם</button>
+          <button data-status="bought" class="filter-chip">נקנה</button>
+        </section>
+
+        <section id="itemsGrid" class="items-grid"></section>
+        <p id="emptyState" class="empty-state hidden">הרשימה כרגע ריקה ✨</p>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="newListDialog">
+    <form method="dialog" class="dialog-card">
+      <h2>רשימה חדשה</h2>
+      <input id="newListNameInput" placeholder="למשל: קניות לשישי" />
+      <div class="two-buttons">
+        <button value="cancel" class="secondary-btn">ביטול</button>
+        <button id="confirmNewListBtn" value="default" class="primary-btn">יצירה</button>
+      </div>
+    </form>
+  </dialog>
+
+  <template id="itemTemplate">
+    <article class="item-card">
+      <div class="item-photo-wrap">
+        <img class="item-photo hidden" alt="תמונת מוצר" />
+        <div class="item-photo-placeholder">🛍️</div>
+      </div>
+      <div class="item-content">
+        <div class="item-topline">
+          <h3 class="item-name"></h3>
+          <span class="qty-pill"></span>
+        </div>
+        <div class="status-label"></div>
+        <div class="item-actions">
+          <button class="action-btn bought">✓ נקנה</button>
+          <button class="action-btn out">📦 חסר</button>
+          <button class="action-btn skip">⏭️ לא הפעם</button>
+          <button class="action-btn reset">↺ להחזיר</button>
+          <button class="action-btn delete">🗑️ מחיקה</button>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
